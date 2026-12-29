@@ -6,15 +6,16 @@
   <title>Registro Ayuda Escolar 2027</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --primary: #0f4c81;
-      --primary-hover: #0b375e;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #d1d5db;
+      --primary: #38B000;
+      --primary-dark: #2a8500;
+      --soft: #E0F9CF;
+      --bg: #eef7e8;
+      --card: #FFFFFF;
+      --text: #000000;
+      --border: #2a8500;
       --danger: #b91c1c;
-      --success: #047857;
+      --danger-bg: #fef2f2;
+      --ok: #1f6f00;
     }
     * { box-sizing: border-box; }
     body {
@@ -25,49 +26,59 @@
       padding: 16px;
     }
     .container {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       background: var(--card);
       border-radius: 12px;
       padding: 24px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      border: 2px solid var(--primary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     }
-    h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--primary); }
-    .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 0.95rem; }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--text); }
+    .subtitle { margin: 0 0 20px; color: var(--text); opacity: 0.85; font-size: 0.95rem; }
     .steps {
-      display: flex;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       margin-bottom: 24px;
     }
     .step-pill {
-      flex: 1;
       text-align: center;
-      padding: 8px;
+      padding: 8px 6px;
       border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      background: #e5e7eb;
-      color: #4b5563;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--primary);
     }
-    .step-pill.active { background: var(--primary); color: #fff; }
+    .step-pill.active {
+      background: var(--primary);
+      color: var(--card);
+    }
     .screen { display: none; }
     .screen.active { display: block; }
     .field { margin-bottom: 14px; }
-    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.92rem; }
+    label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.92rem; color: var(--text); }
     input, select {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid var(--border);
+      border: 1.5px solid #555555;
       border-radius: 8px;
       font-size: 1rem;
-      background: #fff;
+      background: var(--card);
+      color: var(--text);
     }
-    .hijo-card {
-      border: 1px solid var(--border);
+    input:focus, select:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+    .hijo-card, .resumen-box {
+      border: 1.5px solid var(--primary);
       border-radius: 10px;
       padding: 14px;
       margin-bottom: 14px;
-      background: #f9fafb;
+      background: var(--soft);
     }
     .hijo-header {
       display: flex;
@@ -75,8 +86,9 @@
       align-items: center;
       margin-bottom: 10px;
       font-weight: 700;
-      color: var(--primary);
+      color: var(--text);
     }
+    .resumen-item { margin: 6px 0; font-size: 0.95rem; }
     .actions {
       display: flex;
       gap: 10px;
@@ -89,34 +101,59 @@
       border-radius: 8px;
       padding: 11px 16px;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary { background: #e5e7eb; color: #1f2937; }
-    .btn-danger { background: #fee2e2; color: var(--danger); padding: 6px 10px; font-size: 0.85rem; }
+    .btn-primary { background: var(--primary); color: var(--card); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--text);
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
     .msg {
       padding: 12px 14px;
       border-radius: 8px;
       margin-top: 14px;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
+      font-weight: 600;
       display: none;
     }
-    .msg.error { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
-    .msg.success { display: block; background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
-    .small-note { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .msg.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid var(--danger);
+    }
+    .msg.success {
+      display: block;
+      background: var(--soft);
+      color: var(--ok);
+      border: 1.5px solid var(--primary);
+    }
+    .small-note { font-size: 0.84rem; margin-top: 4px; font-weight: 600; }
+    .dni-ok { color: var(--ok); }
+    .dni-err { color: var(--danger); }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>Registro Ayuda Escolar 2027</h1>
-    <p class="subtitle">Completá tus datos, cargá a tus hijos y adjuntá la documentación requerida.</p>
+    <p class="subtitle">Completá tus datos, cargá a tus hijos, adjuntá la documentación y confirmá antes de enviar.</p>
 
     <div class="steps">
       <div class="step-pill active" id="pill-1">1. Afiliado</div>
       <div class="step-pill" id="pill-2">2. Hijos</div>
-      <div class="step-pill" id="pill-3">3. Documentación</div>
+      <div class="step-pill" id="pill-3">3. Archivos</div>
+      <div class="step-pill" id="pill-4">4. Confirmar</div>
     </div>
 
     <!-- PANTALLA 1 -->
@@ -130,10 +167,8 @@
         <input type="text" id="dniAfiliado" inputmode="numeric" required placeholder="Sin puntos ni espacios" />
       </div>
       <div class="field">
-        <label for="reparticion">Repartición de trabajo *</label>
-        <select id="reparticion" required>
-          <option value="">Cargando reparticiones...</option>
-        </select>
+        <label for="reparticion">Repartición / Lugar de trabajo *</label>
+        <input type="text" id="reparticion" required placeholder="Escribí tu repartición o lugar de trabajo" />
       </div>
       <div class="field">
         <label for="telefono">Teléfono *</label>
@@ -155,7 +190,7 @@
       <button type="button" class="btn-secondary" onclick="agregarHijo()">+ Agregar otro niño</button>
       <div class="actions">
         <button type="button" class="btn-secondary" onclick="irAPaso(1)">Volver</button>
-        <button type="button" class="btn-primary" onclick="irAPaso3()">Siguiente</button>
+        <button type="button" class="btn-primary" id="btnPaso3" onclick="irAPaso3()">Siguiente</button>
       </div>
     </section>
 
@@ -164,12 +199,21 @@
       <div class="field">
         <label for="bono">Bono de sueldo (foto o archivo) *</label>
         <input type="file" id="bono" accept="image/*,application/pdf" capture="environment" />
-        <div class="small-note">Podés sacar una foto con la cámara o elegir un archivo/PDF.</div>
+        <div class="small-note">Podés activar la cámara o seleccionar un archivo/PDF.</div>
       </div>
       <div id="docsHijosContainer"></div>
       <div class="actions">
         <button type="button" class="btn-secondary" onclick="irAPaso(2)">Volver</button>
-        <button type="button" class="btn-primary" id="btnEnviar" onclick="enviarRegistro()">Enviar registro</button>
+        <button type="button" class="btn-primary" onclick="irAPaso4()">Revisar y confirmar</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 4: CONFIRMACIÓN -->
+    <section class="screen" id="screen-4">
+      <div class="resumen-box" id="resumenContenido"></div>
+      <div class="actions">
+        <button type="button" class="btn-secondary" onclick="irAPaso(3)">Volver y corregir</button>
+        <button type="button" class="btn-primary" id="btnEnviar" onclick="enviarRegistro()">Confirmar y enviar</button>
       </div>
     </section>
 
@@ -200,25 +244,6 @@
       document.getElementById('pill-' + num).classList.add('active');
     }
 
-    async function cargarReparticiones() {
-      const select = document.getElementById('reparticion');
-      try {
-        const res = await fetch(API_URL + '?accion=reparticiones');
-        const data = await res.json();
-        select.innerHTML = '<option value="">Seleccioná una repartición</option>';
-        if (data.ok && Array.isArray(data.reparticiones)) {
-          data.reparticiones.forEach(rep => {
-            const opt = document.createElement('option');
-            opt.value = rep;
-            opt.textContent = rep;
-            select.appendChild(opt);
-          });
-        }
-      } catch (e) {
-        select.innerHTML = '<option value="">No se pudieron cargar (revisá conexión)</option>';
-      }
-    }
-
     function agregarHijo(dniValor = '', nivelValor = '') {
       contadorHijos++;
       const id = contadorHijos;
@@ -226,6 +251,7 @@
       div.className = 'hijo-card';
       div.id = 'hijo-' + id;
       div.dataset.hijoId = id;
+      div.dataset.bloqueado = 'false';
       div.innerHTML = `
         <div class="hijo-header">
           <span>Niño/a #${id}</span>
@@ -257,8 +283,9 @@
     }
 
     function obtenerHijosForm() {
-      const cards = Array.from(document.querySelectorAll('.hijo-card'));
+      const cards = Array.from(document.querySelectorAll('#hijosContainer .hijo-card'));
       return cards.map(card => ({
+        card,
         id: card.dataset.hijoId,
         dni: card.querySelector('.hijo-dni').value.replace(/\D/g, '').trim(),
         nivel: card.querySelector('.hijo-nivel').value,
@@ -266,44 +293,53 @@
       }));
     }
 
+    async function consultarDniEnServidor(dni) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ accion: 'verificarDniHijo', dniHijo: dni })
+      });
+      return await res.json();
+    }
+
     async function validarDniEnVivo(inputEl) {
+      const card = inputEl.closest('.hijo-card');
       const dni = inputEl.value.replace(/\D/g, '').trim();
       inputEl.value = dni;
-      const estadoEl = inputEl.parentElement.querySelector('.hijo-estado');
+      const estadoEl = card.querySelector('.hijo-estado');
+
       if (!dni) {
         estadoEl.textContent = '';
+        card.dataset.bloqueado = 'false';
         return false;
       }
 
-      // 1. Duplicado dentro del mismo formulario
       const todosDnis = obtenerHijosForm().map(h => h.dni).filter(Boolean);
       if (todosDnis.filter(d => d === dni).length > 1) {
-        estadoEl.style.color = '#b91c1c';
-        estadoEl.textContent = 'Este DNI ya fue ingresado en este formulario.';
+        estadoEl.className = 'small-note hijo-estado dni-err';
+        estadoEl.textContent = 'ADVERTENCIA: Este DNI está repetido en el formulario. No se puede continuar.';
+        card.dataset.bloqueado = 'true';
         return false;
       }
 
-      // 2. Duplicado en la base de datos
-      estadoEl.style.color = '#6b7280';
-      estadoEl.textContent = 'Verificando DNI...';
+      estadoEl.className = 'small-note hijo-estado';
+      estadoEl.textContent = 'Verificando DNI en la base...';
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ accion: 'verificarDniHijo', dniHijo: dni })
-        });
-        const data = await res.json();
+        const data = await consultarDniEnServidor(dni);
         if (data.ok && data.existe) {
-          estadoEl.style.color = '#b91c1c';
-          estadoEl.textContent = 'Ese DNI ya figura registrado en el sistema.';
+          estadoEl.className = 'small-note hijo-estado dni-err';
+          estadoEl.textContent = 'ADVERTENCIA: Ese DNI ya fue ingresado anteriormente. No se puede cargar.';
+          card.dataset.bloqueado = 'true';
           return false;
         }
-        estadoEl.style.color = '#047857';
+        estadoEl.className = 'small-note hijo-estado dni-ok';
         estadoEl.textContent = 'DNI disponible.';
+        card.dataset.bloqueado = 'false';
         return true;
       } catch (e) {
-        estadoEl.style.color = '#6b7280';
-        estadoEl.textContent = 'No se pudo verificar en línea; se validará al enviar.';
-        return true;
+        estadoEl.className = 'small-note hijo-estado dni-err';
+        estadoEl.textContent = 'No se pudo verificar el DNI con el servidor. Reintentá antes de avanzar.';
+        card.dataset.bloqueado = 'true';
+        return false;
       }
     }
 
@@ -311,7 +347,7 @@
       limpiarMensaje();
       const nombre = document.getElementById('nombre').value.trim();
       const dni = document.getElementById('dniAfiliado').value.replace(/\D/g, '').trim();
-      const rep = document.getElementById('reparticion').value;
+      const rep = document.getElementById('reparticion').value.trim();
       const tel = document.getElementById('telefono').value.trim();
       const email = document.getElementById('email').value.trim();
 
@@ -320,30 +356,58 @@
         return;
       }
       document.getElementById('dniAfiliado').value = dni;
-      if (document.querySelectorAll('.hijo-card').length === 0) {
+      if (document.querySelectorAll('#hijosContainer .hijo-card').length === 0) {
         agregarHijo();
       }
       irAPaso(2);
     }
 
-    async function irAPaso3() {
-      limpiarMensaje();
+    async function validarTodosLosHijos() {
       const hijos = obtenerHijosForm();
       const vistos = new Set();
 
       for (const h of hijos) {
         if (!h.dni || !h.nivel) {
           mostrarMensaje('Completá el DNI y el nivel escolar de todos los niños.');
-          return;
+          return null;
         }
         if (vistos.has(h.dni)) {
-          mostrarMensaje(`El DNI ${h.dni} está repetido en el formulario. Quitá el duplicado.`);
-          return;
+          h.estadoEl.className = 'small-note hijo-estado dni-err';
+          h.estadoEl.textContent = 'ADVERTENCIA: DNI repetido dentro del formulario.';
+          mostrarMensaje(`El DNI ${h.dni} está repetido en el formulario. Corregilo antes de continuar.`);
+          return null;
         }
         vistos.add(h.dni);
       }
 
-      // Renderizar campos de archivos por hijo
+      for (const h of hijos) {
+        try {
+          const data = await consultarDniEnServidor(h.dni);
+          if (data.ok && data.existe) {
+            h.estadoEl.className = 'small-note hijo-estado dni-err';
+            h.estadoEl.textContent = 'ADVERTENCIA: Este DNI ya está registrado en el sistema.';
+            mostrarMensaje(`Carga bloqueada: el DNI ${h.dni} ya figura registrado y no puede cargarse nuevamente.`);
+            return null;
+          }
+        } catch (e) {
+          mostrarMensaje('No se pudo validar los DNI con el servidor. Intentá nuevamente.');
+          return null;
+        }
+      }
+      return hijos;
+    }
+
+    async function irAPaso3() {
+      limpiarMensaje();
+      const btn = document.getElementById('btnPaso3');
+      btn.disabled = true;
+      btn.textContent = 'Verificando DNI...';
+
+      const hijos = await validarTodosLosHijos();
+      btn.disabled = false;
+      btn.textContent = 'Siguiente';
+      if (!hijos) return;
+
       const docsContainer = document.getElementById('docsHijosContainer');
       docsContainer.innerHTML = '';
       hijos.forEach((h, idx) => {
@@ -370,6 +434,58 @@
       });
 
       irAPaso(3);
+    }
+
+    function irAPaso4() {
+      limpiarMensaje();
+      const bonoFile = document.getElementById('bono').files[0];
+      const cajasHijos = Array.from(document.querySelectorAll('#docsHijosContainer .hijo-card'));
+
+      if (!bonoFile) {
+        mostrarMensaje('Adjuntá el bono de sueldo antes de revisar.');
+        return;
+      }
+
+      const hijosResumen = [];
+      for (const caja of cajasHijos) {
+        const cert = caja.querySelector('.doc-cert').files[0];
+        const frente = caja.querySelector('.doc-frente').files[0];
+        const dorso = caja.querySelector('.doc-dorso').files[0];
+        if (!cert || !frente || !dorso) {
+          mostrarMensaje(`Completá certificado, DNI frente y DNI dorso para el DNI ${caja.dataset.dniHijo}.`);
+          return;
+        }
+        hijosResumen.push({
+          dni: caja.dataset.dniHijo,
+          nivel: caja.dataset.nivel,
+          cert: cert.name,
+          frente: frente.name,
+          dorso: dorso.name
+        });
+      }
+
+      const nombre = document.getElementById('nombre').value.trim();
+      const dniAf = document.getElementById('dniAfiliado').value.trim();
+      const rep = document.getElementById('reparticion').value.trim();
+      const tel = document.getElementById('telefono').value.trim();
+      const email = document.getElementById('email').value.trim();
+
+      document.getElementById('resumenContenido').innerHTML = `
+        <div class="hijo-header"><span>Confirmación de datos antes de enviar</span></div>
+        <div class="resumen-item"><strong>Afiliado:</strong> ${nombre} (DNI ${dniAf})</div>
+        <div class="resumen-item"><strong>Repartición / Lugar de trabajo:</strong> ${rep}</div>
+        <div class="resumen-item"><strong>Teléfono:</strong> ${tel} · <strong>E-mail:</strong> ${email}</div>
+        <div class="resumen-item"><strong>Bono de sueldo:</strong> ${bonoFile.name}</div>
+        <hr />
+        ${hijosResumen.map((h, i) => `
+          <div class="resumen-item">
+            <strong>Niño/a #${i + 1}:</strong> DNI ${h.dni} · ${h.nivel}<br />
+            <span class="small-note">Archivos: ${h.cert} | Frente: ${h.frente} | Dorso: ${h.dorso}</span>
+          </div>
+        `).join('')}
+      `;
+
+      irAPaso(4);
     }
 
     async function prepararArchivo(file) {
@@ -417,42 +533,38 @@
     async function enviarRegistro() {
       limpiarMensaje();
       const btn = document.getElementById('btnEnviar');
-      const bonoFile = document.getElementById('bono').files[0];
-      const cajasHijos = Array.from(document.querySelectorAll('#docsHijosContainer .hijo-card'));
+      btn.disabled = true;
+      btn.textContent = 'Validando y enviando...';
 
-      if (!bonoFile) {
-        mostrarMensaje('Adjuntá el bono de sueldo.');
+      // Re-chequeo final antes de guardar para impedir duplicados
+      const hijosValidados = await validarTodosLosHijos();
+      if (!hijosValidados) {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar y enviar';
         return;
       }
 
-      const hijosPayload = [];
-      for (const caja of cajasHijos) {
-        const certFile = caja.querySelector('.doc-cert').files[0];
-        const frenteFile = caja.querySelector('.doc-frente').files[0];
-        const dorsoFile = caja.querySelector('.doc-dorso').files[0];
-        if (!certFile || !frenteFile || !dorsoFile) {
-          mostrarMensaje(`Completá certificado, DNI frente y DNI dorso para el DNI ${caja.dataset.dniHijo}.`);
-          return;
-        }
-        hijosPayload.push({
-          dni: caja.dataset.dniHijo,
-          nivel: caja.dataset.nivel,
-          certificado: await prepararArchivo(certFile),
-          dniFrente: await prepararArchivo(frenteFile),
-          dniDorso: await prepararArchivo(dorsoFile)
-        });
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Enviando y comprimiendo...';
-
       try {
+        const bonoFile = document.getElementById('bono').files[0];
+        const cajasHijos = Array.from(document.querySelectorAll('#docsHijosContainer .hijo-card'));
+        const hijosPayload = [];
+
+        for (const caja of cajasHijos) {
+          hijosPayload.push({
+            dni: caja.dataset.dniHijo,
+            nivel: caja.dataset.nivel,
+            certificado: await prepararArchivo(caja.querySelector('.doc-cert').files[0]),
+            dniFrente: await prepararArchivo(caja.querySelector('.doc-frente').files[0]),
+            dniDorso: await prepararArchivo(caja.querySelector('.doc-dorso').files[0])
+          });
+        }
+
         const payload = {
           accion: 'registrar',
           afiliado: {
             nombre: document.getElementById('nombre').value.trim(),
             dni: document.getElementById('dniAfiliado').value.trim(),
-            reparticion: document.getElementById('reparticion').value,
+            reparticion: document.getElementById('reparticion').value.trim(),
             telefono: document.getElementById('telefono').value.trim(),
             email: document.getElementById('email').value.trim()
           },
@@ -469,22 +581,20 @@
         const data = await res.json();
 
         if (!data.ok) {
-          mostrarMensaje(data.error || 'No se pudo registrar.');
+          mostrarMensaje(data.error || 'No se pudo registrar. Se bloqueó la carga.');
           btn.disabled = false;
-          btn.textContent = 'Enviar registro';
+          btn.textContent = 'Confirmar y enviar';
           return;
         }
 
-        mostrarMensaje(`¡Registro enviado con éxito! Código de trámite: ${data.idTramite}`, 'success');
+        mostrarMensaje(`¡Registro confirmado y enviado! Código de trámite: ${data.idTramite}`, 'success');
         btn.textContent = 'Registrado';
       } catch (e) {
-        mostrarMensaje('Error de conexión al enviar el registro. Intentá nuevamente.');
+        mostrarMensaje('Error de conexión al enviar. No se completó la carga.');
         btn.disabled = false;
-        btn.textContent = 'Enviar registro';
+        btn.textContent = 'Confirmar y enviar';
       }
     }
-
-    cargarReparticiones();
   </script>
 </body>
 </html>
