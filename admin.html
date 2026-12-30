@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Interno - Ayuda Escolar 2027</title>
+  <style>
+    :root {
+      --primary: #38B000;
+      --primary-dark: #2a8500;
+      --soft: #E0F9CF;
+      --bg: #eef7e8;
+      --card: #FFFFFF;
+      --text: #000000;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ok: #1f6f00;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    .subtitle { margin: 0 0 18px; opacity: 0.85; font-size: 0.92rem; }
+    .login-box {
+      max-width: 420px;
+      margin: 24px auto;
+      background: var(--soft);
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #444;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--card);
+      color: var(--text);
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--primary); color: var(--card); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1.5px solid var(--text); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--soft);
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.4rem; }
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: end;
+    }
+    @media (max-width: 820px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid #888;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--primary); color: var(--card); }
+    tr:nth-child(even) td { background: #f8fdf5; }
+    .links a {
+      display: inline-block;
+      margin: 2px 4px 2px 0;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--soft);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: none;
+    }
+    .msg.error { display: block; background: var(--danger-bg); color: var(--danger); border: 1.5px solid var(--danger); }
+    .msg.ok { display: block; background: var(--soft); color: var(--ok); border: 1.5px solid var(--primary); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Panel Interno · Ayuda Escolar 2027</h1>
+    <p class="subtitle">Verificación de legajos, documentación y estados de entrega.</p>
+
+    <!-- LOGIN -->
+    <div class="login-box" id="loginBox">
+      <div class="field">
+        <label for="claveInput">Contraseña interna</label>
+        <input type="password" id="claveInput" placeholder="Ingresá la clave configurada" />
+      </div>
+      <button type="button" class="btn-primary" id="btnLogin" onclick="iniciarSesion()">Ingresar</button>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+
+    <!-- PANEL -->
+    <div id="panelBox" class="hidden">
+      <div class="stats" id="statsBox"></div>
+
+      <div class="filters">
+        <div class="field" style="margin:0">
+          <label for="buscarTexto">Buscar (Nombre, DNI afiliado o DNI hijo)</label>
+          <input type="text" id="buscarTexto" oninput="renderizarTabla()" placeholder="Ej: 30123456 o Pérez" />
+        </div>
+        <div class="field" style="margin:0">
+          <label for="filtroRep">Repartición</label>
+          <input type="text" id="filtroRep" oninput="renderizarTabla()" placeholder="Filtrar lugar de trabajo" />
+        </div>
+        <div class="field" style="margin:0">
+          <label for="filtroEstado">Estado</label>
+          <select id="filtroEstado" onchange="renderizarTabla()">
+            <option value="">Todos</option>
+            <option value="PENDIENTE">PENDIENTE</option>
+            <option value="APROBADO">APROBADO</option>
+            <option value="OBSERVADO">OBSERVADO</option>
+            <option value="ENTREGADO">ENTREGADO</option>
+          </select>
+        </div>
+        <button type="button" class="btn-secondary" onclick="cargarRegistros()">Actualizar</button>
+        <button type="button" class="btn-primary" onclick="exportarCSV()">Exportar CSV</button>
+      </div>
+
+      <div id="panelMsg" class="msg"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Trámite / Fecha</th>
+              <th>Afiliado</th>
+              <th>Repartición / Contacto</th>
+              <th>Hijos y Archivos</th>
+              <th>Estado y Observación</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRegistros"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzX5VT48YwxQ3DDWItNXm3UskWxQfOA-eoFk6-LN1r_1CPZJk51jMOAKU5llqbG82a4/exec';
+    let claveActual = '';
+    let registrosCache = [];
+
+    function mostrarMsg(id, texto, tipo = 'error') {
+      const el = document.getElementById(id);
+      el.textContent = texto;
+      el.className = 'msg ' + tipo;
+    }
+
+    async function iniciarSesion() {
+      const clave = document.getElementById('claveInput').value.trim();
+      if (!clave) {
+        mostrarMsg('loginMsg', 'Ingresá una contraseña.');
+        return;
+      }
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.textContent = 'Validando...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ accion: 'login', clave })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          mostrarMsg('loginMsg', data.error || 'Contraseña incorrecta.');
+          btn.disabled = false;
+          btn.textContent = 'Ingresar';
+          return;
+        }
+        claveActual = clave;
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('panelBox').classList.remove('hidden');
+        await cargarRegistros();
+      } catch (e) {
+        mostrarMsg('loginMsg', 'Error de conexión con el servidor.');
+        btn.disabled = false;
+        btn.textContent = 'Ingresar';
+      }
+    }
+
+    async function cargarRegistros() {
+      mostrarMsg('panelMsg', 'Cargando registros...', 'ok');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ accion: 'listarRegistros', clave: claveActual })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          mostrarMsg('panelMsg', data.error || 'No se pudieron cargar los registros.', 'error');
+          return;
+        }
+        registrosCache = data.registros || [];
+        document.getElementById('panelMsg').className = 'msg';
+        actualizarEstadisticas();
+        renderizarTabla();
+      } catch (e) {
+        mostrarMsg('panelMsg', 'Error al consultar la base de datos.', 'error');
+      }
+    }
+
+    function actualizarEstadisticas() {
+      const total = registrosCache.length;
+      const contar = est => registrosCache.filter(r => r.estado === est).length;
+      document.getElementById('statsBox').innerHTML = `
+        <div class="stat"><span>Total legajos</span><strong>${total}</strong></div>
+        <div class="stat"><span>Pendientes</span><strong>${contar('PENDIENTE')}</strong></div>
+        <div class="stat"><span>Aprobados</span><strong>${contar('APROBADO')}</strong></div>
+        <div class="stat"><span>Observados</span><strong>${contar('OBSERVADO')}</strong></div>
+        <div class="stat"><span>Entregados</span><strong>${contar('ENTREGADO')}</strong></div>
+      `;
+    }
+
+    function renderizarTabla() {
+      const texto = document.getElementById('buscarTexto').value.trim().toLowerCase();
+      const rep = document.getElementById('filtroRep').value.trim().toLowerCase();
+      const estado = document.getElementById('filtroEstado').value;
+
+      const filtrados = registrosCache.filter(r => {
+        const coincideRep = !rep || String(r.reparticion || '').toLowerCase().includes(rep);
+        const coincideEstado = !estado || r.estado === estado;
+        const hijosMatch = (r.hijos || []).some(h => String(h.dni).toLowerCase().includes(texto));
+        const coincideTexto = !texto
+          || String(r.nombre || '').toLowerCase().includes(texto)
+          || String(r.dni || '').toLowerCase().includes(texto)
+          || hijosMatch;
+        return coincideRep && coincideEstado && coincideTexto;
+      });
+
+      const tbody = document.getElementById('tbodyRegistros');
+      tbody.innerHTML = filtrados.map(r => {
+        const hijosHtml = (r.hijos || []).map((h, i) => `
+          <div style="margin-bottom:6px">
+            <strong>Hijo #${i + 1}:</strong> DNI ${h.dni} (${h.nivel})<br/>
+            <span class="links">
+              ${h.certificadoUrl ? `<a href="${h.certificadoUrl}" target="_blank">Certificado</a>` : ''}
+              ${h.dniFrenteUrl ? `<a href="${h.dniFrenteUrl}" target="_blank">DNI Frente</a>` : ''}
+              ${h.dniDorsoUrl ? `<a href="${h.dniDorsoUrl}" target="_blank">DNI Dorso</a>` : ''}
+            </span>
+          </div>
+        `).join('');
+
+        const fechaFmt = r.fecha ? new Date(r.fecha).toLocaleString('es-AR') : '';
+        return `
+          <tr>
+            <td><strong>${r.idTramite}</strong><br/><small>${fechaFmt}</small></td>
+            <td><strong>${r.nombre}</strong><br/>DNI: ${r.dni}</td>
+            <td>
+              ${r.reparticion}<br/>
+              <small>Tel: ${r.telefono} · ${r.email}</small>
+              <div class="links" style="margin-top:4px">
+                ${r.bonoUrl ? `<a href="${r.bonoUrl}" target="_blank">Bono</a>` : ''}
+                ${r.carpetaUrl ? `<a href="${r.carpetaUrl}" target="_blank">Carpeta Drive</a>` : ''}
+              </div>
+            </td>
+            <td>${hijosHtml || 'Sin hijos'}</td>
+            <td>
+              <select id="est-${r.idTramite}" style="margin-bottom:6px">
+                ${['PENDIENTE', 'APROBADO', 'OBSERVADO', 'ENTREGADO'].map(op =>
+                  `<option value="${op}" ${r.estado === op ? 'selected' : ''}>${op}</option>`
+                ).join('')}
+              </select>
+              <textarea id="obs-${r.idTramite}" rows="2" placeholder="Observaciones..." style="margin-bottom:6px">${r.observaciones || ''}</textarea>
+              <button type="button" class="btn-primary" onclick="guardarEstado('${r.idTramite}')">Guardar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function guardarEstado(idTramite) {
+      const estado = document.getElementById('est-' + idTramite).value;
+      const observaciones = document.getElementById('obs-' + idTramite).value;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            accion: 'cambiarEstado',
+            clave: claveActual,
+            idTramite,
+            estado,
+            observaciones
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          mostrarMsg('panelMsg', data.error || 'No se pudo guardar.', 'error');
+          return;
+        }
+        const reg = registrosCache.find(x => x.idTramite === idTramite);
+        if (reg) {
+          reg.estado = estado;
+          reg.observaciones = observaciones;
+        }
+        actualizarEstadisticas();
+        mostrarMsg('panelMsg', `Estado actualizado para ${idTramite}.`, 'ok');
+      } catch (e) {
+        mostrarMsg('panelMsg', 'Error al guardar el estado.', 'error');
+      }
+    }
+
+    function exportarCSV() {
+      const filas = [['ID_TRAMITE', 'AFILIADO', 'DNI_AFILIADO', 'REPARTICION', 'TELEFONO', 'EMAIL', 'ESTADO', 'OBSERVACIONES', 'CANT_HIJOS', 'DNIS_HIJOS']];
+      registrosCache.forEach(r => {
+        const dnis = (r.hijos || []).map(h => `${h.dni} (${h.nivel})`).join(' | ');
+        filas.push([
+          r.idTramite, r.nombre, r.dni, r.reparticion, r.telefono, r.email,
+          r.estado, r.observaciones || '', (r.hijos || []).length, dnis
+        ]);
+      });
+      const csv = filas.map(f => f.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ayuda_escolar_2027_padron.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
